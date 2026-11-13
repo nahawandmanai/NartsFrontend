@@ -1,0 +1,29 @@
+<section id="livres">
+  @if (loading()) {
+    <p class="status">Chargement des livres...</p>
+  } @else if (error()) {
+    <p class="status error">{{ error() }}</p>
+  } @else {
+    <div class="grid">
+      @for (book of books(); track book.id) {
+        <article class="card">
+          <div class="cover">
+            @if (book.imageUrl) {
+              <img [src]="book.imageUrl" [alt]="book.title" />
+            } @else {
+              <span>🎨</span>
+            }
+          </div>
+          <h2>{{ book.title }}</h2>
+          <p>{{ book.description }}</p>
+          <div class="footer">
+            <strong>{{ book.price | currency: 'TND' : 'symbol' : '1.2-2' }}</strong>
+            <small>{{ book.stock > 0 ? book.stock + ' en stock' : 'Rupture de stock' }}</small>
+          </div>
+        </article>
+      } @empty {
+        <p class="status">Aucun livre pour le moment.</p>
+      }
+    </div>
+  }
+</section>

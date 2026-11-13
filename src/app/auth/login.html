@@ -1,0 +1,72 @@
+<section class="card">
+  <h2>{{ mode() === 'login' ? 'Bon retour parmi nous' : 'Créer votre compte' }}</h2>
+
+  <form #form="ngForm" (ngSubmit)="submit()">
+    @if (mode() === 'register') {
+      <label>
+        Nom complet
+        <input name="name" [(ngModel)]="name" required autocomplete="name" />
+      </label>
+    }
+
+    <label>
+      E-mail
+      <input name="email" type="email" [(ngModel)]="email" required email autocomplete="email" />
+    </label>
+
+    @if (mode() === 'register') {
+      <label>
+        Numéro de téléphone
+        <input
+          name="phone"
+          type="tel"
+          [(ngModel)]="phone"
+          required
+          pattern="^\+?[0-9 ().\-]{6,20}$"
+          placeholder="+216 20 123 456"
+          autocomplete="tel"
+        />
+      </label>
+
+      <label>
+        Adresse
+        <textarea
+          name="address"
+          rows="2"
+          [(ngModel)]="address"
+          required
+          maxlength="500"
+          placeholder="Rue, ville, code postal"
+          autocomplete="street-address"
+        ></textarea>
+      </label>
+    }
+
+    <label>
+      Mot de passe
+      <input
+        name="password"
+        type="password"
+        [(ngModel)]="password"
+        required
+        [minlength]="mode() === 'register' ? 6 : 1"
+        [autocomplete]="mode() === 'login' ? 'current-password' : 'new-password'"
+      />
+    </label>
+
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    <button type="submit" [disabled]="form.invalid || submitting()">
+      {{ submitting() ? 'Veuillez patienter...' : mode() === 'login' ? 'Se connecter' : "S'inscrire" }}
+    </button>
+  </form>
+
+  <p class="switch">
+    {{ mode() === 'login' ? "Vous n'avez pas de compte ?" : 'Vous avez déjà un compte ?' }}
+    <button type="button" class="link" (click)="toggleMode()">
+      {{ mode() === 'login' ? "S'inscrire" : 'Se connecter' }}
+    </button>
+  </p>
+</section>

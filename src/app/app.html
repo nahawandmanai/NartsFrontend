@@ -1,0 +1,94 @@
+<div class="announcement">🚚 Livraison partout en Tunisie</div>
+
+<div class="topbar">
+  <button
+    type="button"
+    class="menu-toggle"
+    (click)="toggleMenu()"
+    [attr.aria-expanded]="menuOpen()"
+    aria-controls="side-menu"
+    [attr.aria-label]="menuOpen() ? 'Fermer le menu' : 'Ouvrir le menu'"
+  >
+    <span class="bars" [class.open]="menuOpen()"><span></span></span>
+    <span class="menu-label">Menu</span>
+  </button>
+
+  <a routerLink="/" class="brand" (click)="closeMenu()">N'arts</a>
+
+  <div class="account">
+    @if (auth.user(); as user) {
+      <span class="hello">Bonjour, {{ user.name }}</span>
+    } @else {
+      <a routerLink="/login" class="btn-outline">Connexion</a>
+    }
+  </div>
+</div>
+
+<div class="overlay" [class.visible]="menuOpen()" (click)="closeMenu()" aria-hidden="true"></div>
+
+<nav id="side-menu" class="side-menu" [class.open]="menuOpen()" [attr.inert]="menuOpen() ? null : ''" aria-label="Menu principal">
+  <div class="side-menu-header">
+    <span class="brand">N'arts</span>
+    <button type="button" class="close" (click)="closeMenu()" aria-label="Fermer le menu">✕</button>
+  </div>
+
+  <ul>
+    <li>
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">
+        🏠 Accueil
+      </a>
+    </li>
+    <li>
+      <a routerLink="/" fragment="livres" (click)="closeMenu()">🎨 Nos livres de coloriage</a>
+    </li>
+    @if (!auth.loggedIn()) {
+      <li>
+        <a routerLink="/login" routerLinkActive="active" (click)="closeMenu()">👤 Connexion / Inscription</a>
+      </li>
+    }
+    <li>
+      <a [href]="instagram" target="_blank" rel="noopener">📸 Instagram</a>
+    </li>
+    <li>
+      <a [href]="'mailto:' + email">✉️ Nous contacter</a>
+    </li>
+  </ul>
+
+  @if (auth.user(); as user) {
+    <div class="side-menu-footer">
+      <p>Connecté en tant que <strong>{{ user.name }}</strong></p>
+      <button type="button" class="btn-outline" (click)="logout()">Se déconnecter</button>
+    </div>
+  }
+</nav>
+
+<header class="hero">
+  <h1>N'arts</h1>
+  <p>Des livres de coloriage pour égayer vos journées</p>
+</header>
+
+<main>
+  <router-outlet />
+</main>
+
+<footer>
+  <div class="footer-content">
+    <div>
+      <strong>N'arts</strong>
+      <p>Petite entreprise tunisienne ❤️<br />Livres de coloriage faits avec amour.</p>
+    </div>
+    <div>
+      <strong>Contact</strong>
+      <p>
+        <a [href]="'mailto:' + email">{{ email }}</a>
+      </p>
+    </div>
+    <div>
+      <strong>Suivez-nous</strong>
+      <p>
+        <a [href]="instagram" target="_blank" rel="noopener">Instagram : &#64;n.arts.1</a>
+      </p>
+    </div>
+  </div>
+  <p class="copyright">© {{ year }} N'arts. Livraison partout en Tunisie.</p>
+</footer>
