@@ -1,0 +1,45 @@
+<dialog #dialog aria-labelledby="book-dialog-title" (close)="closed.emit()" (click)="onDialogClick($event)">
+  @if (book(); as book) {
+    <div class="content">
+      <button type="button" class="close" (click)="close()" aria-label="Fermer">✕</button>
+
+      <div class="cover">
+        @if (book.imageUrl) {
+          <img [src]="book.imageUrl" [alt]="book.title" />
+        } @else {
+          <span class="cover-emoji" aria-hidden="true">🎨</span>
+        }
+      </div>
+
+      <div class="details">
+        <h2 id="book-dialog-title">{{ book.title }}</h2>
+
+        <div class="meta">
+          <span class="price">{{ book.price | currency: 'TND' : 'symbol' : '1.2-2' }}</span>
+          @if (book.stock > 0) {
+            <span class="badge in-stock">{{ book.stock }} en stock</span>
+          } @else {
+            <span class="badge out">Rupture de stock</span>
+          }
+        </div>
+
+        <p class="description">{{ book.description }}</p>
+
+        <ul class="perks">
+          <li>✏️ Dessiné à la main par Nahawand</li>
+          <li>🚚 Livraison partout en Tunisie</li>
+          <li>💌 Commande simple par e-mail ou Instagram</li>
+        </ul>
+
+        <div class="actions">
+          @if (book.stock > 0) {
+            <a class="btn-primary" [href]="orderMail()">commander par e-mail</a>
+            <a class="btn-outline" [href]="instagram" target="_blank" rel="noopener">écrire sur instagram</a>
+          } @else {
+            <a class="btn-outline" [href]="instagram" target="_blank" rel="noopener">être prévenu·e sur instagram</a>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</dialog>

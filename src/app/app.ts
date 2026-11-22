@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from './auth/auth.service';
+import { CONTACT } from './shared/contact';
 
 @Component({
   imports: [RouterLink, RouterLinkActive, RouterOutlet],
@@ -15,8 +16,8 @@ export class App {
 
   protected readonly menuOpen = signal(false);
   protected readonly year = new Date().getFullYear();
-  protected readonly email = 'nahawandarts@gmail.com';
-  protected readonly instagram = 'https://www.instagram.com/n.arts.1/';
+  protected readonly email = CONTACT.email;
+  protected readonly instagram = CONTACT.instagram;
 
   protected toggleMenu(): void {
     this.menuOpen.update((open) => !open);

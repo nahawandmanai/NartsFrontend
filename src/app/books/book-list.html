@@ -6,15 +6,19 @@
   } @else {
     <div class="grid">
       @for (book of books(); track book.id) {
-        <article class="card">
+        <article class="card" appReveal [style.--i]="$index">
           <div class="cover">
             @if (book.imageUrl) {
               <img [src]="book.imageUrl" [alt]="book.title" />
             } @else {
-              <span>🎨</span>
+              <span class="cover-emoji">🎨</span>
             }
           </div>
-          <h2>{{ book.title }}</h2>
+          <h2>
+            <button type="button" class="card-link" (click)="selected.set(book)" aria-haspopup="dialog">
+              {{ book.title }}
+            </button>
+          </h2>
           <p>{{ book.description }}</p>
           <div class="footer">
             <strong>{{ book.price | currency: 'TND' : 'symbol' : '1.2-2' }}</strong>
@@ -27,3 +31,7 @@
     </div>
   }
 </section>
+
+<app-book-dialog [book]="selected()" (closed)="selected.set(null)" />
+
+<app-about-section />

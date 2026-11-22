@@ -1,15 +1,17 @@
 .card {
-  max-width: 380px;
+  max-width: 400px;
   margin: 1rem auto;
-  background: #fff;
-  border-radius: 12px;
+  background: var(--bg-card);
+  border-radius: 20px;
   padding: 2rem;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow);
 }
 
 h2 {
   margin-top: 0;
   text-align: center;
+  font-size: 2rem;
+  color: var(--text);
 }
 
 form {
@@ -23,14 +25,16 @@ label {
   flex-direction: column;
   gap: 0.35rem;
   font-size: 0.9rem;
-  color: #555;
+  color: var(--text-soft);
 }
 
 input,
 textarea {
-  padding: 0.6rem 0.75rem;
-  border: 1px solid #ccc;
-  border-radius: 8px;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fffaf8;
+  color: var(--text);
   font-size: 1rem;
   font-family: inherit;
   resize: vertical;
@@ -38,18 +42,26 @@ textarea {
 
 input:focus,
 textarea:focus {
-  outline: 2px solid #6c3fc5;
+  outline: 2px solid var(--coral);
   border-color: transparent;
 }
 
 button[type='submit'] {
-  padding: 0.7rem;
+  padding: 0.9rem;
   border: none;
-  border-radius: 8px;
-  background: #6c3fc5;
+  border-radius: 25px;
+  background: var(--coral);
   color: #fff;
-  font-size: 1rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-transform: lowercase;
   cursor: pointer;
+}
+
+button[type='submit']:hover:not(:disabled) {
+  background: var(--coral-deep);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(228, 73, 71, 0.35);
 }
 
 button[type='submit']:disabled {
@@ -59,20 +71,20 @@ button[type='submit']:disabled {
 
 .error {
   margin: 0;
-  color: #c0392b;
+  color: var(--coral-deep);
   font-size: 0.9rem;
 }
 
 .switch {
   text-align: center;
-  color: #666;
+  color: var(--text-soft);
   margin-bottom: 0;
 }
 
 .link {
   background: none;
   border: none;
-  color: #6c3fc5;
+  color: var(--coral);
   cursor: pointer;
   font-size: inherit;
   padding: 0;

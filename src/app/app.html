@@ -13,7 +13,10 @@
     <span class="menu-label">Menu</span>
   </button>
 
-  <a routerLink="/" class="brand" (click)="closeMenu()">N'arts</a>
+  <a routerLink="/" class="brand" (click)="closeMenu()">
+    <img src="logo.png" alt="" class="brand-logo" />
+    <span>N'arts</span>
+  </a>
 
   <div class="account">
     @if (auth.user(); as user) {
@@ -28,7 +31,10 @@
 
 <nav id="side-menu" class="side-menu" [class.open]="menuOpen()" [attr.inert]="menuOpen() ? null : ''" aria-label="Menu principal">
   <div class="side-menu-header">
-    <span class="brand">N'arts</span>
+    <span class="brand">
+      <img src="logo.png" alt="" class="brand-logo" />
+      <span>N'arts</span>
+    </span>
     <button type="button" class="close" (click)="closeMenu()" aria-label="Fermer le menu">✕</button>
   </div>
 
@@ -40,6 +46,9 @@
     </li>
     <li>
       <a routerLink="/" fragment="livres" (click)="closeMenu()">🎨 Nos livres de coloriage</a>
+    </li>
+    <li>
+      <a routerLink="/" fragment="a-propos" (click)="closeMenu()">☀️ À propos</a>
     </li>
     @if (!auth.loggedIn()) {
       <li>
@@ -63,7 +72,8 @@
 </nav>
 
 <header class="hero">
-  <h1>N'arts</h1>
+  <img src="logo.png" alt="Logo N'arts" class="hero-logo" />
+  <h1 class="visually-hidden">N'arts</h1>
   <p>Des livres de coloriage pour égayer vos journées</p>
 </header>
 
