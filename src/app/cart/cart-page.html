@@ -1,0 +1,188 @@
+@if (placedOrder(); as order) {
+  <!-- Confirmation -->
+  <section class="confirmation">
+    <div class="check" aria-hidden="true">✓</div>
+    <h1>Merci pour votre commande&nbsp;!</h1>
+    <p class="lead">
+      Votre commande <strong>n°{{ order.id }}</strong> est bien enregistrée. Nous vous appellerons au
+      <strong>{{ order.phone }}</strong> pour la confirmer avant l’envoi.
+    </p>
+
+    <div class="receipt">
+      @for (item of order.items; track $index) {
+        <div class="receipt-line">
+          <span>{{ item.quantity }} × {{ item.title }}</span>
+          <span>{{ item.lineTotal | currency: 'TND' : 'symbol' : '1.2-2' }}</span>
+        </div>
+      }
+      <div class="receipt-line muted">
+        <span>Livraison</span>
+        <span>{{ order.deliveryFee === 0 ? 'offerte' : (order.deliveryFee | currency: 'TND' : 'symbol' : '1.2-2') }}</span>
+      </div>
+      <div class="receipt-line total">
+        <span>À payer à la livraison</span>
+        <span>{{ order.total | currency: 'TND' : 'symbol' : '1.2-2' }}</span>
+      </div>
+      <p class="ship-to">📦 Livraison à : {{ order.address }}</p>
+    </div>
+
+    <div class="confirm-actions">
+      <a routerLink="/commandes" class="btn-primary">suivre ma commande</a>
+      <a routerLink="/" class="btn-link">continuer mes achats</a>
+    </div>
+  </section>
+} @else if (cart.isEmpty()) {
+  <!-- Empty cart -->
+  <section class="empty">
+    <div class="empty-icon" aria-hidden="true">🛒</div>
+    <h1>Votre panier est vide</h1>
+    <p>Découvrez nos livres de coloriage et ajoutez vos préférés.</p>
+    <a routerLink="/" fragment="livres" class="btn-primary">voir les livres</a>
+  </section>
+} @else {
+  <h1 class="page-title">Mon panier</h1>
+
+  <div class="layout">
+    <!-- Items -->
+    <section class="items" aria-label="Articles du panier">
+      @for (item of cart.items(); track item.bookId) {
+        <article class="item">
+          <div class="thumb">
+            @if (item.imageUrl) {
+              <img [src]="item.imageUrl" [alt]="item.title" />
+            } @else {
+              <span aria-hidden="true">🎨</span>
+            }
+          </div>
+
+          <div class="item-info">
+            <h2>{{ item.title }}</h2>
+            <p class="unit">{{ item.price | currency: 'TND' : 'symbol' : '1.2-2' }}</p>
+
+            <div class="qty" role="group" [attr.aria-label]="'Quantité de ' + item.title">
+              <button type="button" (click)="change(item, -1)" [attr.aria-label]="'Retirer un exemplaire de ' + item.title">−</button>
+              <span aria-live="polite">{{ item.quantity }}</span>
+              <button
+                type="button"
+                (click)="change(item, 1)"
+                [disabled]="item.quantity >= maxFor(item)"
+                [attr.aria-label]="'Ajouter un exemplaire de ' + item.title"
+              >
+                +
+              </button>
+            </div>
+            @if (item.quantity >= maxFor(item)) {
+              <p class="limit">Quantité maximale disponible</p>
+            }
+          </div>
+
+          <div class="item-end">
+            <strong>{{ item.price * item.quantity | currency: 'TND' : 'symbol' : '1.2-2' }}</strong>
+            <button type="button" class="remove" (click)="cart.remove(item.bookId)">retirer</button>
+          </div>
+        </article>
+      }
+    </section>
+
+    <!-- Summary + checkout -->
+    <aside class="summary">
+      <h2>Récapitulatif</h2>
+
+      <div class="line">
+        <span>Sous-total ({{ cart.count() }} {{ cart.count() > 1 ? 'livres' : 'livre' }})</span>
+        <span>{{ cart.subtotal() | currency: 'TND' : 'symbol' : '1.2-2' }}</span>
+      </div>
+      <div class="line">
+        <span>Livraison</span>
+        @if (deliveryFee() === 0) {
+          <span class="free">offerte 🎉</span>
+        } @else if (deliveryFee() !== null) {
+          <span>{{ deliveryFee() | currency: 'TND' : 'symbol' : '1.2-2' }}</span>
+        } @else {
+          <span class="muted">calculée à la commande</span>
+        }
+      </div>
+
+      @if (missingForFree(); as missing) {
+        <div class="free-hint">
+          <p>
+            Plus que <strong>{{ missing | currency: 'TND' : 'symbol' : '1.2-2' }}</strong> pour la livraison
+            gratuite&nbsp;!
+          </p>
+          <div class="progress" aria-hidden="true"><span [style.width.%]="freeProgress()"></span></div>
+        </div>
+      }
+      <div class="line total">
+        <span>Total</span>
+        <span>{{ total() | currency: 'TND' : 'symbol' : '1.2-2' }}</span>
+      </div>
+
+      <div class="cod">
+        <span aria-hidden="true">💵</span>
+        <div>
+          <strong>Paiement à la livraison</strong>
+          <p>Vous payez en espèces à la réception de votre colis. Livraison partout en Tunisie.</p>
+        </div>
+      </div>
+
+      @if (auth.loggedIn()) {
+        <form #form="ngForm" (ngSubmit)="placeOrder()" class="checkout">
+          <h3>Livraison</h3>
+
+          <label>
+            Nom complet
+            <input name="name" [(ngModel)]="name" required maxlength="255" autocomplete="name" />
+          </label>
+
+          <label>
+            Téléphone
+            <input
+              name="phone"
+              type="tel"
+              [(ngModel)]="phone"
+              required
+              pattern="^\+?[0-9 ().\-]{6,20}$"
+              placeholder="+216 20 123 456"
+              autocomplete="tel"
+            />
+          </label>
+
+          <label>
+            Adresse de livraison
+            <textarea
+              name="address"
+              rows="2"
+              [(ngModel)]="address"
+              required
+              maxlength="500"
+              placeholder="Rue, ville, code postal"
+              autocomplete="street-address"
+            ></textarea>
+          </label>
+
+          <label>
+            Note (facultatif)
+            <textarea
+              name="note"
+              rows="2"
+              [(ngModel)]="note"
+              maxlength="500"
+              placeholder="Ex. : appeler avant de passer, cadeau…"
+            ></textarea>
+          </label>
+
+          @if (error()) {
+            <p class="error" role="alert">{{ error() }}</p>
+          }
+
+          <button type="submit" class="btn-primary" [disabled]="form.invalid || submitting()">
+            {{ submitting() ? 'envoi en cours…' : 'confirmer la commande' }}
+          </button>
+        </form>
+      } @else {
+        <p class="login-hint">Connectez-vous ou créez un compte pour commander. Votre panier est conservé.</p>
+        <a routerLink="/login" [queryParams]="{ returnUrl: '/panier' }" class="btn-primary">se connecter pour commander</a>
+      }
+    </aside>
+  </div>
+}

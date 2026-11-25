@@ -1,0 +1,80 @@
+<h1 class="page-title">Mes commandes</h1>
+
+@if (loading()) {
+  <p class="status">Chargement de vos commandes…</p>
+} @else if (error()) {
+  <p class="status error">{{ error() }}</p>
+} @else {
+  <div class="list">
+    @for (order of orders(); track order.id) {
+      <article class="order" [class.cancelled]="order.status === 'CANCELLED'">
+        <header class="order-head">
+          <div>
+            <h2>Commande n°{{ order.id }}</h2>
+            <p class="date">
+              Passée le {{ order.createdAt | date: "d MMMM y 'à' HH:mm" }} · {{ bookCount(order) }}
+              {{ bookCount(order) > 1 ? 'livres' : 'livre' }}
+            </p>
+          </div>
+          <span class="badge" [attr.data-status]="order.status">{{ label(order.status) }}</span>
+        </header>
+
+        @if (order.status === 'CANCELLED') {
+          <p class="cancelled-note">Cette commande a été annulée. Vous n’avez rien à payer.</p>
+        } @else {
+          <ol class="tracker" [attr.aria-label]="'Suivi : ' + label(order.status)">
+            @for (step of steps; track step.status; let i = $index) {
+              <li
+                [class.done]="i <= stepIndex(order)"
+                [class.current]="i === stepIndex(order)"
+                [attr.aria-current]="i === stepIndex(order) ? 'step' : null"
+              >
+                <span class="dot" aria-hidden="true">{{ i < stepIndex(order) ? '✓' : i + 1 }}</span>
+                <span class="step-label">{{ step.label }}</span>
+              </li>
+            }
+          </ol>
+        }
+
+        <details>
+          <summary>
+            <span>Détails de la commande</span>
+            <strong class="total">{{ order.total | currency: 'TND' : 'symbol' : '1.2-2' }}</strong>
+          </summary>
+
+          <div class="details-body">
+            @for (item of order.items; track $index) {
+              <div class="line">
+                <span>{{ item.quantity }} × {{ item.title }}</span>
+                <span>{{ item.lineTotal | currency: 'TND' : 'symbol' : '1.2-2' }}</span>
+              </div>
+            }
+            <div class="line muted">
+              <span>Livraison</span>
+              <span>{{ order.deliveryFee === 0 ? 'offerte' : (order.deliveryFee | currency: 'TND' : 'symbol' : '1.2-2') }}</span>
+            </div>
+            <div class="line grand">
+              <span>{{ order.status === 'DELIVERED' ? 'Payé à la livraison' : 'À payer à la livraison' }}</span>
+              <span>{{ order.total | currency: 'TND' : 'symbol' : '1.2-2' }}</span>
+            </div>
+
+            <div class="ship">
+              <p>📦 <strong>{{ order.customerName }}</strong> · {{ order.phone }}</p>
+              <p>{{ order.address }}</p>
+              @if (order.note) {
+                <p class="note">📝 {{ order.note }}</p>
+              }
+            </div>
+          </div>
+        </details>
+      </article>
+    } @empty {
+      <section class="empty">
+        <div class="empty-icon" aria-hidden="true">📦</div>
+        <h2>Aucune commande pour le moment</h2>
+        <p>Vos commandes apparaîtront ici, avec leur suivi.</p>
+        <a routerLink="/" fragment="livres" class="btn-primary">découvrir les livres</a>
+      </section>
+    }
+  </div>
+}

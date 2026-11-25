@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from './auth.service';
 
 @Component({
@@ -13,6 +13,7 @@ import { AuthService } from './auth.service';
 export class Login {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly mode = signal<'login' | 'register'>('login');
   protected readonly submitting = signal(false);
@@ -45,12 +46,18 @@ export class Login {
           });
 
     request.subscribe({
-      next: () => this.router.navigateByUrl('/'),
+      next: () => this.router.navigateByUrl(this.returnUrl()),
       error: (err: HttpErrorResponse) => {
         this.error.set(this.messageFor(err));
         this.submitting.set(false);
       },
     });
+  }
+
+  /** Where to go after logging in, e.g. back to the cart. Only same-site paths are allowed. */
+  private returnUrl(): string {
+    const url = this.route.snapshot.queryParamMap.get('returnUrl');
+    return url && url.startsWith('/') && !url.startsWith('//') ? url : '/';
   }
 
   private messageFor(err: HttpErrorResponse): string {

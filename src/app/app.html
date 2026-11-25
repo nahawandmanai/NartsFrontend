@@ -1,4 +1,10 @@
-<div class="announcement">🚚 Livraison partout en Tunisie</div>
+<div class="announcement">
+  🚚 Livraison partout en Tunisie
+  @if (orders.pricing(); as pricing) {
+    <span class="sep" aria-hidden="true">·</span>
+    <strong>offerte dès {{ pricing.freeDeliveryThreshold | number: '1.0-2' }} DT d’achat</strong>
+  }
+</div>
 
 <div class="topbar">
   <button
@@ -20,10 +26,21 @@
 
   <div class="account">
     @if (auth.user(); as user) {
-      <span class="hello">Bonjour, {{ user.name }}</span>
+      <a routerLink="/commandes" class="hello" title="Mes commandes">Bonjour, {{ user.name }}</a>
     } @else {
       <a routerLink="/login" class="btn-outline">Connexion</a>
     }
+    <a
+      routerLink="/panier"
+      class="cart-link"
+      (click)="closeMenu()"
+      [attr.aria-label]="'Panier, ' + cart.count() + (cart.count() > 1 ? ' articles' : ' article')"
+    >
+      <span aria-hidden="true">🛒</span>
+      @if (cart.count() > 0) {
+        <span class="cart-count" aria-hidden="true">{{ cart.count() }}</span>
+      }
+    </a>
   </div>
 </div>
 
@@ -50,7 +67,16 @@
     <li>
       <a routerLink="/" fragment="a-propos" (click)="closeMenu()">☀️ À propos</a>
     </li>
-    @if (!auth.loggedIn()) {
+    <li>
+      <a routerLink="/panier" routerLinkActive="active" (click)="closeMenu()">
+        🛒 Mon panier @if (cart.count() > 0) { ({{ cart.count() }}) }
+      </a>
+    </li>
+    @if (auth.loggedIn()) {
+      <li>
+        <a routerLink="/commandes" routerLinkActive="active" (click)="closeMenu()">📦 Mes commandes</a>
+      </li>
+    } @else {
       <li>
         <a routerLink="/login" routerLinkActive="active" (click)="closeMenu()">👤 Connexion / Inscription</a>
       </li>

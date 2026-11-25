@@ -26,15 +26,36 @@
         <p class="description">{{ book.description }}</p>
 
         <ul class="perks">
-          <li>✏️ Dessiné à la main par Nahawand</li>
           <li>🚚 Livraison partout en Tunisie</li>
-          <li>💌 Commande simple par e-mail ou Instagram</li>
+          <li>💵 Paiement en espèces à la livraison</li>
         </ul>
 
         <div class="actions">
           @if (book.stock > 0) {
-            <a class="btn-primary" [href]="orderMail()">commander par e-mail</a>
-            <a class="btn-outline" [href]="instagram" target="_blank" rel="noopener">écrire sur instagram</a>
+            @if (remaining() > 0) {
+              <div class="add-row">
+                <div class="qty" role="group" aria-label="Quantité">
+                  <button type="button" (click)="changeQty(-1)" [disabled]="quantity() <= 1" aria-label="Moins">−</button>
+                  <span aria-live="polite">{{ quantity() }}</span>
+                  <button type="button" (click)="changeQty(1)" [disabled]="quantity() >= remaining()" aria-label="Plus">+</button>
+                </div>
+                <button type="button" class="btn-primary" (click)="addToCart(book)">ajouter au panier</button>
+              </div>
+            } @else {
+              <p class="in-cart-note">Vous avez déjà tout le stock disponible dans votre panier.</p>
+            }
+
+            @if (added()) {
+              <p class="added" role="status">
+                ✓ Ajouté au panier
+                <a routerLink="/panier" (click)="close()">voir le panier →</a>
+              </p>
+            } @else if (inCart() > 0) {
+              <p class="added muted" role="status">
+                Déjà {{ inCart() }} dans votre panier
+                <a routerLink="/panier" (click)="close()">voir le panier →</a>
+              </p>
+            }
           } @else {
             <a class="btn-outline" [href]="instagram" target="_blank" rel="noopener">être prévenu·e sur instagram</a>
           }
