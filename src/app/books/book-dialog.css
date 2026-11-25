@@ -153,9 +153,81 @@ h2 {
 
 .actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 0.75rem;
   margin-top: auto;
+}
+
+.add-row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.add-row .btn-primary {
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.qty {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 25px;
+  background: #fff6f3;
+  border: 1px solid var(--border);
+}
+
+.qty button {
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--coral);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.qty button:hover:not(:disabled) {
+  background: var(--coral);
+  color: #fff;
+}
+
+.qty button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.qty span {
+  min-width: 1.5rem;
+  text-align: center;
+  font-weight: 600;
+}
+
+.added,
+.in-cart-note {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--sage-deep);
+  font-weight: 500;
+}
+
+.added {
+  animation: fade-in 0.3s ease;
+}
+
+.added.muted,
+.in-cart-note {
+  color: var(--text-soft);
+  font-weight: 400;
+}
+
+.added a {
+  margin-left: 0.4rem;
+  color: var(--coral);
 }
 
 .btn-primary,

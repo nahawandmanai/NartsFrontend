@@ -1,10 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from './auth/auth.service';
+import { CartService } from './cart/cart.service';
+import { OrderService } from './orders/order.service';
 import { CONTACT } from './shared/contact';
 
 @Component({
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [DecimalPipe, RouterLink, RouterLinkActive, RouterOutlet],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -12,6 +15,8 @@ import { CONTACT } from './shared/contact';
 })
 export class App {
   protected readonly auth = inject(AuthService);
+  protected readonly cart = inject(CartService);
+  protected readonly orders = inject(OrderService);
   private readonly router = inject(Router);
 
   protected readonly menuOpen = signal(false);
