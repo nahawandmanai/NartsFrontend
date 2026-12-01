@@ -1,59 +1,62 @@
-# NartsFrontend
+# N'arts — Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.5.
+Web client of **N'arts**, an online shop for coloring books, paid **cash on delivery** in Tunisia.
+It talks to the REST API in [NartsBackend](https://github.com/nahawandmanai/NartsBackend).
 
-## Development server
+![Angular](https://img.shields.io/badge/Angular-22-DD0031?logo=angular&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
+![Vitest](https://img.shields.io/badge/tests-Vitest-6E9F18?logo=vitest&logoColor=white)
 
-To start a local development server, run:
+## Features
 
-```bash
-ng serve
+- **Catalogue** of coloring books, with a details popup built on the native `<dialog>` element.
+- **Cart** kept in `localStorage`, so it survives page reloads, with a limit per book that matches the API.
+- **Checkout, cash on delivery**: delivery fee and the free-delivery threshold come from the API, so the total is shown before logging in.
+- **Accounts**: registration and login with a JWT, added to API calls by an HTTP interceptor; protected pages behind a route guard.
+- **My orders**: order history with each order's status.
+- Pastel design, French UI, prices formatted for Tunisia (`fr-TN` locale, TND).
+
+## Tech stack
+
+Angular 22 (standalone components, **signals** and `computed` for state, functional guard and interceptor) · TypeScript · Vitest · Prettier
+
+## Pages
+
+| Route | Page | Access |
+|---|---|---|
+| `/` | catalogue, about section | public |
+| `/login` | login and registration | public |
+| `/panier` | cart and checkout | public (login asked when ordering) |
+| `/commandes` | my orders | logged in |
+
+## Project structure
+
+```
+src/app
+├── auth/     login page, AuthService (session in a signal), guard, JWT interceptor
+├── books/    catalogue, book details popup, BookService
+├── cart/     cart page and CartService
+├── orders/   my orders page and OrderService
+├── about/    about section
+└── shared/   contact details, reveal-on-scroll directive
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Running locally
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Requirements: **Node.js** (with npm) and the [backend](https://github.com/nahawandmanai/NartsBackend) running on `http://localhost:8080`.
 
 ```bash
-ng generate component component-name
+npm install
+npm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Then open **http://localhost:4200**.
+
+The API URL is set in `src/environments/environment.development.ts` (development) and `src/environments/environment.ts` (production build).
+
+## Other commands
 
 ```bash
-ng generate --help
+npm test         # unit tests (Vitest)
+npm run build    # production build in dist/
 ```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
